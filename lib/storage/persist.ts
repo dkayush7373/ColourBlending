@@ -4,6 +4,10 @@ function unavailable() {
   if (typeof window !== "undefined")
     window.dispatchEvent(new Event("hueforge-storage-error"));
 }
+function storage(): Storage | null {
+  if (typeof window === "undefined") return null;
+  return window.localStorage ?? null;
+}
 export const broken = new Set<string>();
 export function saved<T extends object>(
   name: string,
@@ -33,7 +37,7 @@ export function saved<T extends object>(
         storage: createJSONStorage(() => ({
           getItem(name) {
             try {
-              return localStorage.getItem(name);
+              return storage()?.getItem(name) ?? null;
             } catch {
               unavailable();
               return null;
@@ -41,14 +45,14 @@ export function saved<T extends object>(
           },
           setItem(name, value) {
             try {
-              localStorage.setItem(name, value);
+              storage()?.setItem(name, value);
             } catch {
               unavailable();
             }
           },
           removeItem(name) {
             try {
-              localStorage.removeItem(name);
+              storage()?.removeItem(name);
             } catch {
               unavailable();
             }
@@ -70,7 +74,7 @@ export function saved<T extends object>(
           if (error) {
             broken.add(key);
             try {
-              localStorage.removeItem(key);
+              storage()?.removeItem(key);
             } catch {
               broken.add(key);
             }
