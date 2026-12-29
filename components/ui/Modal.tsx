@@ -14,20 +14,22 @@ export function Modal({
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   const id = useId();
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
     dialog.showModal();
     const backdrop = (event: MouseEvent) => {
-      if (event.target === dialog) onClose();
+      if (event.target === dialog) closeRef.current();
     };
     dialog.addEventListener("click", backdrop);
     return () => {
       dialog.removeEventListener("click", backdrop);
       dialog.close();
     };
-  }, [onClose]);
+  }, []);
   return (
     <dialog
       ref={ref}
