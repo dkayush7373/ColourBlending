@@ -9,6 +9,13 @@ import { Reset } from "../../components/ui/Reset";
 export default function Stats() {
   const { rounds, best, streak, achievements: won } = useStats((s) => s.data);
   const recent = rounds.slice(-30);
+  const avgAccuracy = rounds.length
+    ? Math.round(rounds.reduce((a, r) => a + r.accuracy, 0) / rounds.length)
+    : 0;
+  const starCounts = [3, 2, 1].map((star) => ({
+    star,
+    count: rounds.filter((r) => r.stars === star).length,
+  }));
   const groups = new Map<string, number[]>();
   for (const r of rounds) {
     const family = nearestName(r.targetHex).family;
@@ -26,6 +33,7 @@ export default function Stats() {
           <Card className="grid grid-cols-2 gap-3">
             {[
               [t.roundCount, rounds.length],
+              [t.avgAccuracy, `${avgAccuracy}%`],
               [
                 t.delta,
                 (
@@ -37,18 +45,70 @@ export default function Stats() {
             ].map(([label, v]) => (
               <div key={label}>
                 <div className="caption">{label}</div>
-                <b className="text-h2">{v}</b>
+                <b className="text-h2 tabular-nums">{v}</b>
               </div>
             ))}
           </Card>
           <Card>
+            <h2>{t.starBreakdown}</h2>
+            <div className="mt-2 space-y-2">
+              {starCounts.map(({ star, count }) => (
+                <div key={star} className="grid gap-1 text-sm">
+                  <div className="flex justify-between">
+                    <span className="font-semibold text-warn">
+                      {"★".repeat(star)}
+                    </span>
+                    <b className="tabular-nums">{count}</b>
+                  </div>
+                  <ProgressBar
+                    label={`${star} ${t.stars}`}
+                    value={rounds.length ? count / rounds.length : 0}
+                  />
+                </div>
+              ))}
+            </div>
+          </Card>
+          <Card>
             <h2>{t.chart}</h2>
             <svg
-              className="w-full text-accent"
-              viewBox="-4 -4 308 108"
+              className="mt-2 w-full text-accent"
+              viewBox="-4 -6 308 112"
               role="img"
               aria-label={recent.map((r) => r.accuracy + "%").join(", ")}
             >
+              <defs>
+                <linearGradient id="scoreArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="currentColor" stopOpacity="0.28" />
+                  <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              {[0, 25, 50, 75, 100].map((y) => (
+                <line
+                  key={y}
+                  x1="0"
+                  x2="300"
+                  y1={y}
+                  y2={y}
+                  stroke="currentColor"
+                  strokeOpacity="0.12"
+                  strokeDasharray="3 4"
+                />
+              ))}
+              {recent.length > 1 && (
+                <polygon
+                  fill="url(#scoreArea)"
+                  points={[
+                    "0,100",
+                    ...recent.map((r, i) =>
+                      [
+                        (i * 300) / Math.max(1, recent.length - 1),
+                        100 - r.accuracy,
+                      ].join(","),
+                    ),
+                    "300,100",
+                  ].join(" ")}
+                />
+              )}
               <polyline
                 points={recent
                   .map((r, i) =>
@@ -60,6 +120,8 @@ export default function Stats() {
                   .join(" ")}
                 stroke="currentColor"
                 strokeWidth="3"
+                strokeLinejoin="round"
+                strokeLinecap="round"
                 fill="none"
               />
               {recent.map((r, i) => (
@@ -67,7 +129,7 @@ export default function Stats() {
                   key={i}
                   cx={(i * 300) / Math.max(1, recent.length - 1)}
                   cy={100 - r.accuracy}
-                  r={3}
+                  r={3.5}
                   fill="currentColor"
                 />
               ))}
