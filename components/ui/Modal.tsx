@@ -1,0 +1,40 @@
+"use client";
+import { useRef, useEffect, useId } from "react";
+import { X } from "lucide-react";
+import { Icon } from "./Icon";
+import { Button } from "./Button";
+import { t } from "../../lib/i18n/en";
+export function Modal({
+  title,
+  onClose,
+  children,
+}: {
+  title: string;
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const id = useId();
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby={id}
+      onCancel={onClose}
+      className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-chip bg-card p-5 text-ink shadow-soft backdrop:bg-black/40"
+    >
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 id={id}>{title}</h2>
+        <Button tone="quiet" aria-label={t.close} onClick={onClose}>
+          <Icon icon={X} />
+        </Button>
+      </div>
+      {children}
+    </dialog>
+  );
+}
