@@ -1,6 +1,7 @@
 "use client";
 import { useState, useRef, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { Copy, Check } from "lucide-react";
 import { Button } from "../../components/ui/Button";
 import { PaintChip } from "../../components/ui/Card";
 import { t } from "../../lib/i18n/en";
@@ -28,7 +29,26 @@ export default function Pick() {
     [l, setL] = useState(50),
     [pixel, set] = useState(""),
     [loaded, load] = useState(false),
-    [error, fail] = useState(false);
+    [error, fail] = useState(false),
+    [copied, setCopied] = useState(false),
+    wheelDown = useRef(false);
+  function sampleWheel(e: React.PointerEvent<HTMLDivElement>) {
+    const r = e.currentTarget.getBoundingClientRect(),
+      x = e.clientX - r.left - r.width / 2,
+      y = e.clientY - r.top - r.height / 2;
+    set("");
+    setH(Math.round(((Math.atan2(x, -y) * 180) / Math.PI + 360) % 360));
+    setS(Math.min(100, Math.round((200 * Math.hypot(x, y)) / r.width)));
+  }
+  async function copyHex() {
+    try {
+      await navigator.clipboard.writeText(hex);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch {
+      setCopied(false);
+    }
+  }
   const hex = pixel || hsl(h, s, l);
   const [stable, settle] = useState(hex);
   useEffect(() => {
@@ -59,18 +79,24 @@ export default function Pick() {
       <h1>{t.pick}</h1>
       <div
         role="presentation"
-        className="relative mx-auto aspect-square w-48 touch-none rounded-full shadow-soft"
+        className="relative mx-auto aspect-square w-48 cursor-crosshair touch-none rounded-full shadow-soft ring-4 ring-card"
         style={{
           background:
             "radial-gradient(circle,#808080,transparent 70%),conic-gradient(red,yellow,lime,cyan,blue,magenta,red)",
         }}
         onPointerDown={(e) => {
-          const r = e.currentTarget.getBoundingClientRect(),
-            x = e.clientX - r.left - r.width / 2,
-            y = e.clientY - r.top - r.height / 2;
-          set("");
-          setH(Math.round(((Math.atan2(x, -y) * 180) / Math.PI + 360) % 360));
-          setS(Math.min(100, Math.round((200 * Math.hypot(x, y)) / r.width)));
+          wheelDown.current = true;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          sampleWheel(e);
+        }}
+        onPointerMove={(e) => {
+          if (wheelDown.current) sampleWheel(e);
+        }}
+        onPointerUp={() => {
+          wheelDown.current = false;
+        }}
+        onPointerCancel={() => {
+          wheelDown.current = false;
         }}
       >
         <span
@@ -143,16 +169,23 @@ export default function Pick() {
           );
         }}
       />
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 rounded-2xl bg-card p-3 shadow-soft">
         <PaintChip hex={hex} />
-        <div>
-          <b>
+        <div className="min-w-0 grow">
+          <b className="block truncate">
             {info.name} · {hex}
           </b>
-          <p className="text-sm">
+          <p className="text-sm text-ink-soft">
             {t.possible} {stable === hex ? match + "%" : "…"}
           </p>
         </div>
+        <Button
+          tone="secondary"
+          aria-label={copied ? t.hexCopied : t.copyHex}
+          onClick={() => void copyHex()}
+        >
+          {copied ? <Check size={18} /> : <Copy size={18} />}
+        </Button>
       </div>
       <Button
         onClick={() => {
