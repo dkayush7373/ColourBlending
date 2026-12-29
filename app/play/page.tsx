@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { sound, moveSound, stopSound } from "../../lib/audio/synth";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -140,8 +140,11 @@ function Round() {
       return () => clearTimeout(timer);
     }
   }, [message]);
-  const solution =
-    game.hints || dialog === "hint" ? solveRecipe(target.hex, limit) : {};
+  const needHint = Boolean(game.hints || dialog === "hint");
+  const solution = useMemo(
+    () => (needHint ? solveRecipe(target.hex, limit) : {}),
+    [needHint, target.hex, limit],
+  );
   function place() {
     const next: ReplayEvent[] = [];
     for (const id of pigmentIds)
