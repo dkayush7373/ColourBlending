@@ -1,0 +1,34 @@
+HUEFORGE | Quick start
+
+1. Extract the whole ZIP and open the hueforge folder in your editor.
+2. Install Node.js 20 with npm. This project was tested on 20.20.2.
+   Official downloads: https://nodejs.org/dist/v20.20.2/
+3. Open a terminal in the folder containing package.json.
+4. Run npm ci to install the dependencies from package-lock.json.
+   This requires an internet connection on a new computer.
+5. Run npm run dev and keep the terminal open.
+6. Visit http://localhost:3000 and click Start mixing.
+7. Press Ctrl+C in the terminal to stop the server.
+
+Optional VS Code extensions
+No extensions are needed to run the game. If you use VS Code, open
+Extensions and enter @recommended to see the workspace suggestions.
+
+ESLint
+https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint
+Prettier
+https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode
+Tailwind CSS IntelliSense
+https://marketplace.visualstudio.com/items?itemName=bradlc.vscode-tailwindcss
+
+Source map
+app/            Pages, layout, fonts and CSS
+components/     React controls, paint canvas and sharing
+lib/            Color math, game rules, WebGL2 shaders, CPU renderer and audio
+store/          Game state and persisted progress
+public/         Artwork, icons, web manifest and service worker
+scripts/        Icon generation
+tests/          Vitest suites
+
+Read README.md for production commands, offline setup, QA and limitations.
+The pinned Next.js version has known security advisories. Upgrade before public deployment.
