@@ -19,14 +19,21 @@ export function Modal({
     const dialog = ref.current;
     if (!dialog) return;
     dialog.showModal();
-    return () => dialog.close();
-  }, []);
+    const backdrop = (event: MouseEvent) => {
+      if (event.target === dialog) onClose();
+    };
+    dialog.addEventListener("click", backdrop);
+    return () => {
+      dialog.removeEventListener("click", backdrop);
+      dialog.close();
+    };
+  }, [onClose]);
   return (
     <dialog
       ref={ref}
       aria-labelledby={id}
       onCancel={onClose}
-      className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-chip bg-card p-5 text-ink shadow-soft backdrop:bg-black/40"
+      className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-chip bg-card p-5 text-ink shadow-soft backdrop:bg-black/40 backdrop:backdrop-blur-[2px]"
     >
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 id={id}>{title}</h2>
