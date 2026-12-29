@@ -2,8 +2,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { rank } from "../../lib/game/ranks";
+import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { Modal } from "../../components/ui/Modal";
+import { ProgressBar } from "../../components/ui/ProgressBar";
 import { useRouter } from "next/navigation";
 import { ChevronRight, Lock } from "lucide-react";
 import { begin, day, useStats, useProgress } from "../../store/game";
@@ -14,6 +16,10 @@ export default function Modes() {
   const router = useRouter(),
     progress = useProgress((s) => s.data),
     today = useStats((s) => s.data.daily) === day();
+  const totalStars = Object.values(progress.levelStars).reduce(
+    (sum, s) => sum + s,
+    0,
+  );
   return (
     <main className="grid gap-3">
       <h1>{t.modes}</h1>
@@ -21,13 +27,20 @@ export default function Modes() {
         <b>
           {rank(progress.xp)} · {progress.xp} {t.xp}
         </b>
-        <Link href="/shop" className="nav-pill bg-card">
+        <Link href="/shop" className="nav-pill card-lift bg-card shadow-soft">
           {progress.coins} {t.coins}
         </Link>
       </div>
-      <Button onClick={() => show(true)}>
-        {t.levels} · {progress.unlocked}/100
-      </Button>
+      <div className="grid gap-2 rounded-2xl bg-card p-3 shadow-soft">
+        <div className="flex items-center justify-between gap-2 text-sm">
+          <span className="font-bold">
+            {t.levels} · {progress.unlocked}/100
+          </span>
+          <Badge>★ {totalStars}/300</Badge>
+        </div>
+        <ProgressBar label={t.levels} value={progress.unlocked / 100} />
+        <Button onClick={() => show(true)}>{t.chooseLevel}</Button>
+      </div>
       {open && (
         <Modal title={t.chooseLevel} onClose={() => show(false)}>
           <div className="grid grid-cols-5 gap-2">
@@ -57,7 +70,7 @@ export default function Modes() {
           (mode === "daily" && today) || (mode === "zen" && progress.xp < 1200);
         return (
           <button
-            className="flex items-center gap-3 rounded-2xl bg-card p-4 text-left shadow-soft disabled:opacity-60"
+            className="card-lift flex items-center gap-3 rounded-2xl bg-card p-4 text-left shadow-soft disabled:opacity-60"
             key={mode}
             disabled={locked}
             onClick={() => {
